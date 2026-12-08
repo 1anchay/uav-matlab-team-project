@@ -3,11 +3,20 @@ function report = run_v4_research(makePlots)
 if nargin < 1, makePlots = true; end
 root = fileparts(mfilename('fullpath'));
 folder = fullfile(root,'docs','evidence','defense_20261123');
-v2 = readtable(fullfile(folder,'v2','runs.csv'),'TextType','string');
-v3 = readtable(fullfile(folder,'v3','acceptance.csv'),'TextType','string');
-assert(all(ismember({'scenario','missRate','success','navRMSE','cpuSeconds'},v2.Properties.VariableNames)));
-assert(all(ismember({'name','expected','observed','accepted'},v3.Properties.VariableNames)));
-assert(all(ismember(v2.success,[0 1])) && all(ismember(v3.accepted,[0 1])));
+v2Names = {'scenario','missRate','seed','status','success','replans', ...
+    'discovered','minClearance','goalDistance','duration','navRMSE','cpuSeconds','error'};
+v2Types = {'string','double','double','string','double','double', ...
+    'double','double','double','double','double','double','string'};
+v3Names = {'name','expected','observed','replans','known','clearance', ...
+    'duration','accepted','error'};
+v3Types = {'string','double','double','double','double','double', ...
+    'double','double','string'};
+v2 = readEvidenceCsv(fullfile(folder,'v2','runs.csv'),v2Names,v2Types);
+v3 = readEvidenceCsv(fullfile(folder,'v3','acceptance.csv'),v3Names,v3Types);
+assert(all(ismember(v2.success,[0 1])) && all(ismember(v3.accepted,[0 1])), ...
+    'V4: invalid success/accepted flags in evidence CSV.');
+assert(all(~ismissing(v2.scenario)) && all(isfinite(v2.missRate)), ...
+    'V4: missing scenario or missRate in V2 evidence.');
 [g,scenario,missRate] = findgroups(v2.scenario,v2.missRate);
 runs = splitapply(@numel,v2.success,g);
 successes = splitapply(@sum,v2.success,g);
@@ -42,4 +51,36 @@ if makePlots
     exportgraphics(f,fullfile(out,'research_dashboard.png'),'Resolution',150);
 end
 fprintf('Archived evidence summaries saved to %s\n',out);
+end
+
+function data = readEvidenceCsv(filename,names,types)
+% Specify the schema instead of relying on automatic CSV detection.
+fid = fopen(filename,'rt','n','UTF-8');
+if fid < 0
+    error('UAV4:EvidenceMissing','Cannot open evidence file: %s',filename);
+end
+cleanup = onCleanup(@() fclose(fid));
+header = fgetl(fid);
+if ~ischar(header)
+    error('UAV4:EvidenceEmpty','Evidence file is empty: %s',filename);
+end
+header = strtrim(erase(header,char(65279)));
+actual = strtrim(strsplit(header,',','CollapseDelimiters',false));
+if ~isequal(actual,names)
+    error('UAV4:EvidenceHeader','Unexpected CSV header in %s. Found: %s. Expected: %s', ...
+        filename,header,strjoin(names,','));
+end
+clear cleanup
+opts = delimitedTextImportOptions('NumVariables',numel(names));
+opts.Delimiter = ',';
+opts.DataLines = [2 Inf];
+opts.VariableNames = names;
+opts.VariableTypes = types;
+opts.ExtraColumnsRule = 'error';
+opts.EmptyLineRule = 'skip';
+opts.ConsecutiveDelimitersRule = 'split';
+opts.LeadingDelimitersRule = 'keep';
+opts.TrailingDelimitersRule = 'keep';
+opts.ImportErrorRule = 'error';
+data = readtable(filename,opts);
 end
