@@ -30,19 +30,41 @@ if exportFiles
     writetable(report.v3,fullfile(out,'v3_summary.csv'));
 end
 if makePlots
-    f = figure('Name','UAV V4 | Archived research evidence','NumberTitle','off');
-    tiledlayout(f,2,2);
-    labels = scenario + " / " + string(100*missRate) + "%";
-    nexttile; bar(successRate*100); ylim([0 105]); ylabel('Observed success (%)');
-    title('V2: observed outcomes'); xticks(1:numel(labels)); xticklabels(labels); xtickangle(30);
-    nexttile; bar(medianRMSE); ylabel('Median RMSE (m)'); title('V2: estimation error');
-    xticks(1:numel(labels)); xticklabels(labels); xtickangle(30);
-    nexttile; bar(medianCPU); ylabel('Median CPU time (s)'); title('V2: runtime');
-    xticks(1:numel(labels)); xticklabels(labels); xtickangle(30);
-    nexttile; bar([v3.expected v3.observed]); title('V3: expected vs observed status');
-    xticks(1:height(v3)); xticklabels(v3.name); xtickangle(30); legend('Expected','Observed');
+    f = figure('Name','UAV V4 — Исследовательская панель', ...
+        'NumberTitle','off','Color','w','Position',[100 100 1200 760]);
+    layout = tiledlayout(f,2,2,'TileSpacing','compact','Padding','compact');
+    title(layout,'UAV V4 — архивные результаты V2 и V3 от 23.11.2026', ...
+        'FontSize',15,'FontWeight','bold');
+    shortNames = scenario;
+    shortNames(scenario=="unexpected") = "Карта 1";
+    shortNames(scenario=="two_unknown") = "Карта 2";
+    labels = shortNames + " / " + string(100*missRate) + "%";
+    ax = nexttile(layout);
+    barh(ax,successRate*100,'FaceColor',[0.20 0.50 0.75]);
+    xlim(ax,[0 110]); xlabel(ax,'Доля достигнутых целей, %');
+    title(ax,'V2 — наблюдаемые результаты');
+    formatAxis(ax,labels);
+    ax = nexttile(layout);
+    barh(ax,medianRMSE,'FaceColor',[0.20 0.50 0.75]);
+    xlabel(ax,'Медиана RMSE, м'); title(ax,'V2 — погрешность оценки');
+    formatAxis(ax,labels);
+    ax = nexttile(layout);
+    barh(ax,medianCPU,'FaceColor',[0.20 0.50 0.75]);
+    xlabel(ax,'Медианное время, с'); title(ax,'V2 — время вычисления');
+    formatAxis(ax,labels);
+    ax = nexttile(layout);
+    b = barh(ax,[v3.expected v3.observed],'grouped');
+    b(1).FaceColor = [0.20 0.50 0.75];
+    b(2).FaceColor = [0.88 0.53 0.19];
+    xlabel(ax,'Код итогового состояния'); title(ax,'V3 — проверка исходов');
+    xticks(ax,0:4); xlim(ax,[0 4.5]);
+    caseLabels = ["Базовый";"Два объекта";"Столкновение"; ...
+        "Крит. заряд";"Ошибка данных";"Цель при старте"];
+    formatAxis(ax,caseLabels);
+    legend(ax,{'Ожидание','Факт'},'Location','southoutside', ...
+        'Orientation','horizontal');
     if exportFiles
-        exportgraphics(f,fullfile(out,'research_dashboard.png'),'Resolution',150);
+        exportgraphics(f,fullfile(out,'research_dashboard.png'),'Resolution',180);
     end
 end
 if exportFiles
@@ -50,6 +72,23 @@ if exportFiles
 else
     fprintf('Archived evidence analyzed; disk export disabled.\n');
 end
+end
+
+
+function formatAxis(ax,labels)
+ax.YTick = 1:numel(labels);
+ax.YTickLabel = labels;
+ax.YDir = 'reverse';
+ax.TickLabelInterpreter = 'none';
+ax.FontSize = 11;
+ax.Color = 'w';
+ax.XColor = [0.15 0.15 0.15];
+ax.YColor = [0.15 0.15 0.15];
+ax.Title.Color = [0.15 0.15 0.15];
+ax.XLabel.Color = [0.15 0.15 0.15];
+grid(ax,'on');
+ax.YGrid = 'off';
+box(ax,'off');
 end
 
 
