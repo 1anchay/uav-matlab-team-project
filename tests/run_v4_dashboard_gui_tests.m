@@ -1,5 +1,7 @@
 % Graphical smoke test for the unified presentation interface.
-run('tests/run_project_dashboard_tests.m');
+root = fileparts(fileparts(mfilename('fullpath')));
+addpath(root);
+run(fullfile(root,'tests','run_project_dashboard_tests.m'));
 app=run_project_dashboard();
 cleanup=onCleanup(@() delete(app.Figure));
 drawnow;
