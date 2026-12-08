@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 01 | Эрнест Карпухин | Навигация и ориентирование | [`subsystem_navigation.m`](team/01_Карпухин_Эрнест/subsystem_navigation.m) |
 | 02 | Иван Живоглядов | Управление полётом | [`subsystem_flight_control.m`](team/02_Живоглядов_Иван/subsystem_flight_control.m) |
-| 03 | Богдан Лемченко | Планирование маршрута | [`subsystem_route_planning.m`](team/03_Лемченко_Богдан/subsystem_route_planning.m) |
+| 03 | Богдан Демченко | Планирование маршрута | [`subsystem_route_planning.m`](team/03_Лемченко_Богдан/subsystem_route_planning.m) |
 | 04 | Александр Дзедзей | Обнаружение объектов | [`subsystem_object_detection.m`](team/04_Дзедзей_Александр/subsystem_object_detection.m) |
 | 05 | Арсений Терехов | Связь и наземная станция | [`subsystem_ground_station.m`](team/05_Терехов_Арсений/subsystem_ground_station.m) |
 | 06 | Артём Пучков | Контроль безопасности | [`subsystem_flight_safety.m`](team/06_Пучков_Артём/subsystem_flight_safety.m) |

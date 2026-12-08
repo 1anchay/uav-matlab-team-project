@@ -8,7 +8,7 @@
 
 Выход: `nav.position [1x3]`, `nav.velocity [1x3]`, `nav.speed`, `nav.altitude`, `nav.course`, `nav.yaw`, `nav.positionValid`, `nav.headingValid`, `nav.quality`, `nav.rawPosition`, `nav.rawVelocity`. `course` — курс скорости при движении; `yaw` — курс корпуса. `previousNav` используется как вход дискретного фильтра.
 
-## 03 Маршрут — Богдан Лемченко
+## 03 Маршрут — Богдан Демченко
 
 `route = subsystem_route_planning(startPos, goalPos, obstacles, cfg)` до начала симуляции. Возвращает `route [N x 3]`, каждый сегмент проходит вне запретных кругов с дополнительным зазором `cfg.route.clearance`. Недопустимые точки и неудачное планирование приводят к исключению `UAV:RoutePlanning:InvalidEndpoint` и `UAV:RoutePlanning:UnsafeRoute`.
 
