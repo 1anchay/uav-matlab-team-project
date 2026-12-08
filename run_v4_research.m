@@ -1,18 +1,9 @@
-function report = run_v4_research(makePlots)
+function report = run_v4_research(makePlots,exportFiles)
 % Analyze archived teaching-simulation evidence; no live flight control.
 if nargin < 1, makePlots = true; end
+if nargin < 2, exportFiles = makePlots; end
 root = fileparts(mfilename('fullpath'));
-folder = fullfile(root,'docs','evidence','defense_20261123');
-v2Names = {'scenario','missRate','seed','status','success','replans', ...
-    'discovered','minClearance','goalDistance','duration','navRMSE','cpuSeconds','error'};
-v2Types = {'string','double','double','string','double','double', ...
-    'double','double','double','double','double','double','string'};
-v3Names = {'name','expected','observed','replans','known','clearance', ...
-    'duration','accepted','error'};
-v3Types = {'string','double','double','double','double','double', ...
-    'double','double','string'};
-v2 = readEvidenceCsv(fullfile(folder,'v2','runs.csv'),v2Names,v2Types);
-v3 = readEvidenceCsv(fullfile(folder,'v3','acceptance.csv'),v3Names,v3Types);
+[v2,v3] = archivedEvidence();
 assert(all(ismember(v2.success,[0 1])) && all(ismember(v3.accepted,[0 1])), ...
     'V4: invalid success/accepted flags in evidence CSV.');
 assert(all(~ismissing(v2.scenario)) && all(isfinite(v2.missRate)), ...
@@ -33,9 +24,11 @@ disp(report.source);
 disp(report.v2);
 disp(report.v3);
 out = fullfile(root,'results','v4_research');
-if ~exist(out,'dir'), mkdir(out); end
-writetable(report.v2,fullfile(out,'v2_summary.csv'));
-writetable(report.v3,fullfile(out,'v3_summary.csv'));
+if exportFiles
+    if ~exist(out,'dir'), mkdir(out); end
+    writetable(report.v2,fullfile(out,'v2_summary.csv'));
+    writetable(report.v3,fullfile(out,'v3_summary.csv'));
+end
 if makePlots
     f = figure('Name','UAV V4 | Archived research evidence','NumberTitle','off');
     tiledlayout(f,2,2);
@@ -48,39 +41,166 @@ if makePlots
     xticks(1:numel(labels)); xticklabels(labels); xtickangle(30);
     nexttile; bar([v3.expected v3.observed]); title('V3: expected vs observed status');
     xticks(1:height(v3)); xticklabels(v3.name); xtickangle(30); legend('Expected','Observed');
-    exportgraphics(f,fullfile(out,'research_dashboard.png'),'Resolution',150);
+    if exportFiles
+        exportgraphics(f,fullfile(out,'research_dashboard.png'),'Resolution',150);
+    end
 end
-fprintf('Archived evidence summaries saved to %s\n',out);
+if exportFiles
+    fprintf('Archived evidence summaries saved to %s\n',out);
+else
+    fprintf('Archived evidence analyzed; disk export disabled.\n');
+end
 end
 
-function data = readEvidenceCsv(filename,names,types)
-% Specify the schema instead of relying on automatic CSV detection.
-fid = fopen(filename,'rt','n','UTF-8');
-if fid < 0
-    error('UAV4:EvidenceMissing','Cannot open evidence file: %s',filename);
-end
-cleanup = onCleanup(@() fclose(fid));
-header = fgetl(fid);
-if ~ischar(header)
-    error('UAV4:EvidenceEmpty','Evidence file is empty: %s',filename);
-end
-header = strtrim(erase(header,char(65279)));
-actual = strtrim(strsplit(header,',','CollapseDelimiters',false));
-if ~isequal(actual,names)
-    error('UAV4:EvidenceHeader','Unexpected CSV header in %s. Found: %s. Expected: %s', ...
-        filename,header,strjoin(names,','));
-end
-clear cleanup
-opts = delimitedTextImportOptions('NumVariables',numel(names));
-opts.Delimiter = ',';
-opts.DataLines = [2 Inf];
-opts.VariableNames = names;
-opts.VariableTypes = types;
-opts.ExtraColumnsRule = 'error';
-opts.EmptyLineRule = 'skip';
-opts.ConsecutiveDelimitersRule = 'split';
-opts.LeadingDelimitersRule = 'keep';
-opts.TrailingDelimitersRule = 'keep';
-opts.ImportErrorRule = 'error';
-data = readtable(filename,opts);
+
+function [v2,v3] = archivedEvidence()
+% Read-only projection of the original GitHub CSV records, embedded verbatim.
+% V2 source blob: ffb229565bf6109d44cf7ee2d5aac358727f77a9
+% V3 source blob: ea1ac6da4cf45cffc163100b8fb1ecd944250a74
+% Numeric literals retain the original recorded decimal representation.
+% No CSV or MATLAB Drive file access is required for this analysis.
+scenario = [
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "unexpected";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+    "two_unknown";
+];
+v2Data = [
+    0 1 0.169497361992452 0.481023;
+    0 1 0.175858974475377 0.449256;
+    0 1 0.168126309479426 0.42026;
+    0 1 0.166296934149007 0.449871;
+    0 1 0.16410048366025 0.424329;
+    0 1 0.168656025558034 0.428988;
+    0 1 0.16330897054009 0.442352;
+    0 1 0.169536136069638 0.445596;
+    0 1 0.173907996389814 0.448024;
+    0 1 0.168907229901874 0.434687;
+    0.15 1 0.169497361992452 0.429174;
+    0.15 1 0.175858974475377 0.456487;
+    0.15 1 0.168126309479426 0.445726;
+    0.15 1 0.166296934149007 0.46367;
+    0.15 1 0.16410048366025 0.417326;
+    0.15 1 0.168656025558034 0.435239;
+    0.15 1 0.16330897054009 0.423417;
+    0.15 1 0.169536136069638 0.431789;
+    0.15 1 0.174081900392643 0.430484;
+    0.15 1 0.168907229901874 0.448614;
+    0.35 1 0.169497361992452 0.439606;
+    0.35 1 0.175858974475377 0.431182;
+    0.35 1 0.168126309479426 0.434284;
+    0.35 1 0.166404151497339 0.438407;
+    0.35 1 0.16410048366025 0.419102;
+    0.35 1 0.168656025558034 0.423378;
+    0.35 1 0.16330897054009 0.449781;
+    0.35 1 0.169556618807188 0.436846;
+    0.35 1 0.174081900392643 0.426996;
+    0.35 1 0.168907229901874 0.450811;
+    0 1 0.167981905723612 0.46241;
+    0 1 0.17884956988142 0.438233;
+    0 1 0.166612087500261 0.459083;
+    0 1 0.169536861653694 0.43991;
+    0 1 0.173606592970616 0.452384;
+    0 1 0.175657980415318 0.446561;
+    0 1 0.160944213803869 0.444845;
+    0 1 0.165355771178824 0.440257;
+    0 1 0.168724808947285 0.461841;
+    0 1 0.161192439777945 0.457087;
+    0.15 1 0.167981905723612 0.446763;
+    0.15 1 0.17884956988142 0.443373;
+    0.15 1 0.166612087500261 0.462547;
+    0.15 1 0.169536861653694 0.453285;
+    0.15 1 0.173606592970616 0.438519;
+    0.15 1 0.175693181921574 0.430398;
+    0.15 1 0.160944213803869 0.426891;
+    0.15 1 0.165305283340407 0.448402;
+    0.15 1 0.168724808947285 0.440736;
+    0.15 1 0.161192439777945 0.435657;
+    0.35 1 0.167981905723612 0.448907;
+    0.35 1 0.17884956988142 0.430934;
+    0.35 1 0.166612087500261 0.443106;
+    0.35 1 0.169536861653694 0.460325;
+    0.35 1 0.175397986680672 0.449418;
+    0.35 1 0.1754911628474 0.444805;
+    0.35 1 0.160944213803869 0.438719;
+    0.35 1 0.164738722595946 0.443444;
+    0.35 1 0.169655780646216 0.453682;
+    0.35 1 0.161192439777945 0.451671;
+];
+v2 = table(scenario,v2Data(:,1),v2Data(:,2),v2Data(:,3),v2Data(:,4), ...
+    'VariableNames',{'scenario','missRate','success','navRMSE','cpuSeconds'});
+names = [
+    "baseline";
+    "two_unknown";
+    "collision_at_start";
+    "critical_battery";
+    "invalid_state";
+    "goal_at_start";
+];
+v3Data = [
+    1 1 1;
+    1 1 1;
+    2 2 1;
+    3 3 1;
+    4 4 1;
+    1 1 1;
+];
+v3 = table(names,v3Data(:,1),v3Data(:,2),v3Data(:,3), ...
+    'VariableNames',{'name','expected','observed','accepted'});
 end
