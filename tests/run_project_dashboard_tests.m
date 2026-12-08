@@ -1,0 +1,13 @@
+root=fileparts(fileparts(mfilename('fullpath')));
+addpath(root);
+team=project_team_catalog();
+assert(height(team)==7 && team.Name(3)=="Богдан Демченко");
+assert(numel(unique(team.ID))==7 && all(strlength(team.Evidence)>0));
+plan=project_plan();
+assert(height(plan)==7 && isequal(plan.ID,(1:7)'));
+data=project_defense_data();
+assert(height(data.Main)==6 && sum(data.Main.Runs)==60);
+assert(sum(data.Main.Successes)==60 && all(data.Main.SuccessPercent==100));
+assert(height(data.Checks)==6 && all(data.Checks.Expected==data.Checks.Observed));
+assert(all(data.Checks.Status=="Принято"));
+fprintf('Project dashboard data tests PASS\n');

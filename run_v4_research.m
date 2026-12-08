@@ -30,10 +30,10 @@ if exportFiles
     writetable(report.v3,fullfile(out,'v3_summary.csv'));
 end
 if makePlots
-    f = figure('Name','UAV V4 — Исследовательская панель', ...
+    f = figure('Name','БПЛА — результаты моделирования', ...
         'NumberTitle','off','Color','w','Position',[100 100 1200 760]);
     layout = tiledlayout(f,2,2,'TileSpacing','compact','Padding','compact');
-    title(layout,'UAV V4 — архивные результаты V2 и V3 от 23.11.2026', ...
+    title(layout,'Результаты учебного моделирования • 23.11.2026', ...
         'FontSize',15,'FontWeight','bold','Color',[0.15 0.15 0.15]);
     shortNames = scenario;
     shortNames(scenario=="unexpected") = "Карта 1";
@@ -42,21 +42,21 @@ if makePlots
     ax = nexttile(layout);
     barh(ax,successRate*100,'FaceColor',[0.20 0.50 0.75]);
     xlim(ax,[0 110]); xlabel(ax,'Доля достигнутых целей, %');
-    title(ax,'V2 — наблюдаемые результаты');
+    title(ax,'MATLAB — достижение цели');
     formatAxis(ax,labels);
     ax = nexttile(layout);
     barh(ax,medianRMSE,'FaceColor',[0.20 0.50 0.75]);
-    xlabel(ax,'Медиана RMSE, м'); title(ax,'V2 — погрешность оценки');
+    xlabel(ax,'Медиана RMSE, м'); title(ax,'MATLAB — погрешность оценки');
     formatAxis(ax,labels);
     ax = nexttile(layout);
     barh(ax,medianCPU,'FaceColor',[0.20 0.50 0.75]);
-    xlabel(ax,'Медианное время, с'); title(ax,'V2 — время вычисления');
+    xlabel(ax,'Медианное время, с'); title(ax,'MATLAB — время вычисления');
     formatAxis(ax,labels);
     ax = nexttile(layout);
     b = barh(ax,[v3.expected v3.observed],'grouped');
     b(1).FaceColor = [0.20 0.50 0.75];
     b(2).FaceColor = [0.88 0.53 0.19];
-    xlabel(ax,'Код итогового состояния'); title(ax,'V3 — проверка исходов');
+    xlabel(ax,'Код итогового состояния'); title(ax,'Simulink — проверка исходов');
     xticks(ax,0:4); xlim(ax,[0 4.5]);
     caseLabels = ["Базовый";"Два объекта";"Столкновение"; ...
         "Крит. заряд";"Ошибка данных";"Цель при старте"];
