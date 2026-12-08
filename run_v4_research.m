@@ -34,7 +34,7 @@ if makePlots
         'NumberTitle','off','Color','w','Position',[100 100 1200 760]);
     layout = tiledlayout(f,2,2,'TileSpacing','compact','Padding','compact');
     title(layout,'UAV V4 — архивные результаты V2 и V3 от 23.11.2026', ...
-        'FontSize',15,'FontWeight','bold');
+        'FontSize',15,'FontWeight','bold','Color',[0.15 0.15 0.15]);
     shortNames = scenario;
     shortNames(scenario=="unexpected") = "Карта 1";
     shortNames(scenario=="two_unknown") = "Карта 2";
@@ -62,7 +62,7 @@ if makePlots
         "Крит. заряд";"Ошибка данных";"Цель при старте"];
     formatAxis(ax,caseLabels);
     legend(ax,{'Ожидание','Факт'},'Location','southoutside', ...
-        'Orientation','horizontal');
+        'Orientation','horizontal','Color','w','TextColor',[0.15 0.15 0.15]);
     if exportFiles
         exportgraphics(f,fullfile(out,'research_dashboard.png'),'Resolution',180);
     end
